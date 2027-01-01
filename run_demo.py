@@ -203,7 +203,8 @@ def run_scenario(
     }
 
 
-def main() -> int:
+def run_all_benchmarks() -> dict[str, Any]:
+    """Execute all 3 real regression scenarios and return the structured payload."""
     commits = [f"c{i:02d}-rel-2027.{i}" for i in range(1, 17)]  # 16 releases
 
     scenarios = [
@@ -246,7 +247,7 @@ def main() -> int:
     )
     all_fixed = all(s["fix_verification"]["fix_verified"] for s in scenarios)
 
-    payload = {
+    return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {
             "python_version": platform.python_version(),
@@ -260,6 +261,116 @@ def main() -> int:
         },
         "scenarios": scenarios,
     }
+
+
+def _running_in_streamlit() -> bool:
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+        return get_script_run_ctx() is not None
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def render_streamlit_app() -> None:
+    """Simple, plain-English Streamlit dashboard (3 headline metrics, zero jargon)."""
+    import streamlit as st
+
+    st.set_page_config(
+        page_title="Python Speed & Memory Fixer — Live Results",
+        layout="wide",
+    )
+
+    st.title("Python Speed & Memory Fixer")
+    st.caption("Live real-time test results — zero fake numbers.")
+
+    @st.cache_data(show_spinner="Running live speed and memory checks...")
+    def _cached_run() -> dict[str, Any]:
+        return run_all_benchmarks()
+
+    col_btn, _ = st.columns([1, 4])
+    with col_btn:
+        if st.button("▶ Run Live Check Again", type="primary"):
+            _cached_run.clear()
+
+    data = _cached_run()
+    scenarios = data["scenarios"]
+    passed_count = sum(1 for s in scenarios if s["fix_verification"]["fix_verified"])
+    max_speedup = max(s["fix_verification"]["p95_speedup_vs_regressed"] for s in scenarios)
+    max_mem_save = max(s["fix_verification"]["peak_memory_reduction_pct"] for s in scenarios)
+
+    # 3 clear headline numbers
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Bugs Caught & Fixed", f"{passed_count} of {len(scenarios)} Passed")
+    c2.metric("Best Speed Improvement", f"{max_speedup:.0f}x Faster")
+    c3.metric("Memory Saved", f"{max_mem_save:.1f}% Less RAM")
+
+    st.divider()
+
+    friendly = {
+        "algorithmic_cpu_regression": (
+            "1. Slow Loop Bug",
+            "A list search inside a loop made requests much slower. Switching to a fast lookup restored instant speed.",
+        ),
+        "memory_allocation_regression": (
+            "2. Memory Spike Bug",
+            "Copying every record into memory caused a huge RAM spike. Streaming one item at a time cut memory use by over 99%.",
+        ),
+        "regex_hotpath_regression": (
+            "3. Log Parser Slowdown",
+            "Rebuilding the search pattern on every log line wasted CPU and RAM. Pre-compiling it once restored full speed.",
+        ),
+    }
+
+    choice = st.radio(
+        "Show scenario",
+        options=["All 3 Bugs"] + [friendly[s["scenario"]][0] for s in scenarios],
+        horizontal=True,
+    )
+
+    for s in scenarios:
+        title, plain_desc = friendly.get(s["scenario"], (s["scenario"], s["description"]))
+        if choice and choice != "All 3 Bugs" and choice != title:
+            continue
+        fv = s["fix_verification"]
+        with st.container(border=True):
+            h1, h2 = st.columns([3, 1])
+            h1.subheader(title)
+            h2.success(f"✓ {fv['p95_speedup_vs_regressed']:.1f}x Faster After Fix")
+            st.write(plain_desc)
+
+            st.bar_chart(
+                {
+                    "Response Time (ms — lower is better)": {
+                        "1. Normal": fv["baseline_p95_ms"],
+                        "2. Broken": fv["regressed_p95_ms"],
+                        "3. After Fix": fv["fixed_p95_ms"],
+                    }
+                },
+                horizontal=True,
+                height=170,
+            )
+
+            with st.expander("Technical details (RAM, bad commit & slow function)"):
+                top_spot = (s["regression_report"].get("hotspots") or [None])[0]
+                st.write(
+                    f"- **RAM used:** `{fv['regressed_peak_kb']} KB → {fv['fixed_peak_kb']} KB`\n"
+                    f"- **Exact bad commit found:** `{s['bisect']['first_bad_commit']}` "
+                    f"({s['bisect']['evaluations']}/{s['bisect']['total_commits']} checks)"
+                )
+                if top_spot:
+                    st.write(
+                        f"- **Slowest function:** `{top_spot['function_name']}` "
+                        f"(+{top_spot['delta_ms']} ms/call)"
+                    )
+
+
+def main() -> int:
+    payload = run_all_benchmarks()
+    scenarios = payload["scenarios"]
+    all_detected = payload["overall"]["all_regressions_detected"]
+    all_bisected = payload["overall"]["all_culprit_commits_isolated"]
+    all_fixed = payload["overall"]["all_fixes_verified"]
 
     out_dir = Path(__file__).resolve().parent / "outputs"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -421,4 +532,7 @@ renderCards();
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if _running_in_streamlit():
+        render_streamlit_app()
+    else:
+        raise SystemExit(main())

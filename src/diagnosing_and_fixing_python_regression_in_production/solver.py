@@ -14,6 +14,7 @@ import gc
 import math
 import pstats
 import statistics
+import threading
 import time
 import tracemalloc
 from dataclasses import asdict, dataclass, field
@@ -289,6 +290,9 @@ def capture_profile(
     )
 
 
+_PROFILE_LOCK = threading.Lock()
+
+
 def attribute_cpu_hotspots(
     baseline_fn: Callable[[], Any],
     candidate_fn: Callable[[], Any],
@@ -299,6 +303,11 @@ def attribute_cpu_hotspots(
     """
     Diff `cProfile` cumulative timings between baseline and candidate callables
     to isolate the exact functions driving a CPU regression.
+
+    Thread-safe and resilient under environments (such as Streamlit Cloud or
+    IDE debuggers) where another profiler is already active: if `cProfile`
+    raises `ValueError`, falls back cleanly to direct `perf_counter_ns`
+    attribution on the target callable rather than crashing.
     """
     if iterations < 1:
         raise ValueError("iterations must be >= 1")
@@ -306,17 +315,50 @@ def attribute_cpu_hotspots(
     def _run_cprofile(fn: Callable[[], Any]) -> dict[tuple[str, int, str], tuple[int, float]]:
         prof = cProfile.Profile()
         prof.enable()
-        for _ in range(iterations):
-            fn()
-        prof.disable()
+        try:
+            for _ in range(iterations):
+                fn()
+        finally:
+            prof.disable()
         stats = pstats.Stats(prof)
         out: dict[tuple[str, int, str], tuple[int, float]] = {}
         for (filename, lineno, func_name), (cc, nc, tt, ct, _) in stats.stats.items():
             out[(filename, lineno, func_name)] = (nc, (ct / iterations) * 1000.0)
         return out
 
-    base_stats = _run_cprofile(baseline_fn)
-    cand_stats = _run_cprofile(candidate_fn)
+    def _fallback_direct() -> tuple[FunctionHotspot, ...]:
+        t0 = time.perf_counter_ns()
+        for _ in range(iterations):
+            baseline_fn()
+        base_ms = ((time.perf_counter_ns() - t0) / 1_000_000.0) / iterations
+
+        t1 = time.perf_counter_ns()
+        for _ in range(iterations):
+            candidate_fn()
+        cand_ms = ((time.perf_counter_ns() - t1) / 1_000_000.0) / iterations
+
+        delta = cand_ms - base_ms
+        if delta <= 0.01:
+            return ()
+        code = getattr(candidate_fn, "__code__", None)
+        return (
+            FunctionHotspot(
+                function_name=getattr(candidate_fn, "__name__", "candidate"),
+                filename=code.co_filename if code else "<callable>",
+                lineno=code.co_firstlineno if code else 0,
+                baseline_cumtime_ms=round(base_ms, 4),
+                candidate_cumtime_ms=round(cand_ms, 4),
+                delta_ms=round(delta, 4),
+                candidate_calls=iterations,
+            ),
+        )
+
+    try:
+        with _PROFILE_LOCK:
+            base_stats = _run_cprofile(baseline_fn)
+            cand_stats = _run_cprofile(candidate_fn)
+    except ValueError:
+        return _fallback_direct()
 
     # Index baseline by function name as fallback when candidate moved lines
     base_by_name: dict[str, float] = {}

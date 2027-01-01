@@ -120,6 +120,23 @@ class TestRealProfilingAndAttribution:
         assert report.regressed is True
         assert any(h.function_name == "slow_scan" for h in hotspots)
 
+    def test_attribute_cpu_hotspots_handles_already_active_profiler(self, monkeypatch):
+        import cProfile
+
+        def _boom(self):
+            raise ValueError("Another profiling tool is already active")
+
+        monkeypatch.setattr(cProfile.Profile, "enable", _boom)
+
+        items = list(range(800))
+        s = frozenset(items)
+        fast = lambda: sum(1 for x in items if x in s)  # noqa: E731
+        slow = lambda: sum(1 for x in items if x in items)  # noqa: E731
+
+        spots = attribute_cpu_hotspots(fast, slow, iterations=3, top_n=2)
+        assert len(spots) == 1
+        assert spots[0].delta_ms > 0.0
+
     def test_evaluate_fix_confirms_recovery(self):
         items = [f"k-{i}" for i in range(1200)]
         haystack_list = items[::2]
