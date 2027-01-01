@@ -1,0 +1,403 @@
+{
+  "generated_at": "2027-01-01T05:23:41.667331+00:00",
+  "environment": {
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "overall": {
+    "scenarios_run": 3,
+    "all_regressions_detected": true,
+    "all_culprit_commits_isolated": true,
+    "all_fixes_verified": true
+  },
+  "scenarios": [
+    {
+      "scenario": "algorithmic_cpu_regression",
+      "description": "O(n) set lookup regressed to O(n*m) list scan in request filter, then fixed back to frozenset.",
+      "baseline": {
+        "label": "algorithmic_cpu_regression:baseline",
+        "iterations": 20,
+        "mean_ms": 0.1251,
+        "p50_ms": 0.1222,
+        "p95_ms": 0.1464,
+        "p99_ms": 0.1514,
+        "stdev_ms": 0.0086,
+        "cpu_total_ms": 0.0,
+        "peak_memory_kb": 2.05,
+        "avg_memory_delta_kb": 0.06,
+        "gc_collections_delta": [
+          4,
+          0,
+          0
+        ]
+      },
+      "regressed": {
+        "label": "algorithmic_cpu_regression:regressed",
+        "iterations": 20,
+        "mean_ms": 21.9388,
+        "p50_ms": 21.2632,
+        "p95_ms": 27.1034,
+        "p99_ms": 29.3536,
+        "stdev_ms": 2.2883,
+        "cpu_total_ms": 453.125,
+        "peak_memory_kb": 1.77,
+        "avg_memory_delta_kb": 0.06,
+        "gc_collections_delta": [
+          4,
+          0,
+          0
+        ]
+      },
+      "fixed": {
+        "label": "algorithmic_cpu_regression:fixed",
+        "iterations": 20,
+        "mean_ms": 0.1268,
+        "p50_ms": 0.1202,
+        "p95_ms": 0.1501,
+        "p99_ms": 0.1825,
+        "stdev_ms": 0.0169,
+        "cpu_total_ms": 0.0,
+        "peak_memory_kb": 2.05,
+        "avg_memory_delta_kb": 0.06,
+        "gc_collections_delta": [
+          4,
+          0,
+          0
+        ]
+      },
+      "regression_report": {
+        "baseline_label": "algorithmic_cpu_regression:baseline",
+        "candidate_label": "algorithmic_cpu_regression:regressed",
+        "regressed": true,
+        "severity": "critical",
+        "p95_ratio": 185.1012,
+        "p95_delta_ms": 26.957,
+        "mean_ratio": 175.3915,
+        "memory_ratio": 0.8593,
+        "memory_delta_kb": -0.29,
+        "welch_t": 42.6316,
+        "cliffs_delta": 1.0,
+        "reasons": [
+          "Critical p95 latency regression: 185.10x (+26.957 ms, Welch t=42.63, Cliff's delta=1.00)."
+        ],
+        "hotspots": [
+          {
+            "function_name": "_s1_regressed",
+            "filename": "A:\\GapIntel\\workspaces\\projects\\diagnosing-and-fixing-python-regression-in-production\\run_demo.py",
+            "lineno": 51,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 20.5129,
+            "delta_ms": 20.5129,
+            "candidate_calls": 5
+          }
+        ],
+        "recommendations": [
+          "Inspect top cProfile delta hotspots for O(n^2) scans, uncompiled regexes in loops, or redundant serialization.",
+          "Primary CPU suspect: `_s1_regressed` (+20.513 ms/call across 5 calls)."
+        ]
+      },
+      "changepoint": {
+        "detected": true,
+        "index": 8,
+        "pre_mean": 0.1257,
+        "post_mean": 21.1829,
+        "shift_ratio": 168.4693,
+        "peak_cusum": 168.3969,
+        "threshold": 0.0504
+      },
+      "bisect": {
+        "found": true,
+        "first_bad_commit": "c11-rel-2027.11",
+        "commit_index": 10,
+        "evaluations": 5,
+        "total_commits": 16
+      },
+      "expected_culprit_commit": "c11-rel-2027.11",
+      "fix_verification": {
+        "fix_verified": true,
+        "post_fix_severity": "none",
+        "p95_speedup_vs_regressed": 180.53,
+        "p95_ratio_vs_baseline": 1.0253,
+        "peak_memory_reduction_pct": -16.37,
+        "baseline_p95_ms": 0.1464,
+        "regressed_p95_ms": 27.1034,
+        "fixed_p95_ms": 0.1501,
+        "baseline_peak_kb": 2.05,
+        "regressed_peak_kb": 1.77,
+        "fixed_peak_kb": 2.05
+      }
+    },
+    {
+      "scenario": "memory_allocation_regression",
+      "description": "Streaming payload aggregator regressed to eager full-list materialization & string joins, then restored to generator.",
+      "baseline": {
+        "label": "memory_allocation_regression:baseline",
+        "iterations": 20,
+        "mean_ms": 0.1588,
+        "p50_ms": 0.1562,
+        "p95_ms": 0.1664,
+        "p99_ms": 0.1926,
+        "stdev_ms": 0.0099,
+        "cpu_total_ms": 0.0,
+        "peak_memory_kb": 2.07,
+        "avg_memory_delta_kb": 0.06,
+        "gc_collections_delta": [
+          4,
+          0,
+          0
+        ]
+      },
+      "regressed": {
+        "label": "memory_allocation_regression:regressed",
+        "iterations": 20,
+        "mean_ms": 10.5694,
+        "p50_ms": 10.4046,
+        "p95_ms": 11.2899,
+        "p99_ms": 11.5189,
+        "stdev_ms": 0.4119,
+        "cpu_total_ms": 203.125,
+        "peak_memory_kb": 2467.6,
+        "avg_memory_delta_kb": 0.79,
+        "gc_collections_delta": [
+          0,
+          0,
+          5
+        ]
+      },
+      "fixed": {
+        "label": "memory_allocation_regression:fixed",
+        "iterations": 20,
+        "mean_ms": 0.1721,
+        "p50_ms": 0.1565,
+        "p95_ms": 0.2035,
+        "p99_ms": 0.3456,
+        "stdev_ms": 0.0505,
+        "cpu_total_ms": 15.625,
+        "peak_memory_kb": 2.07,
+        "avg_memory_delta_kb": 0.06,
+        "gc_collections_delta": [
+          4,
+          0,
+          0
+        ]
+      },
+      "regression_report": {
+        "baseline_label": "memory_allocation_regression:baseline",
+        "candidate_label": "memory_allocation_regression:regressed",
+        "regressed": true,
+        "severity": "critical",
+        "p95_ratio": 67.8396,
+        "p95_delta_ms": 11.1235,
+        "mean_ratio": 66.5434,
+        "memory_ratio": 1191.8981,
+        "memory_delta_kb": 2465.53,
+        "welch_t": 113.0033,
+        "cliffs_delta": 1.0,
+        "reasons": [
+          "Critical p95 latency regression: 67.84x (+11.123 ms, Welch t=113.00, Cliff's delta=1.00).",
+          "Critical peak memory regression: 1191.90x (+2465.5 KB traced heap)."
+        ],
+        "hotspots": [
+          {
+            "function_name": "_s2_regressed",
+            "filename": "A:\\GapIntel\\workspaces\\projects\\diagnosing-and-fixing-python-regression-in-production\\run_demo.py",
+            "lineno": 78,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 1.694,
+            "delta_ms": 1.694,
+            "candidate_calls": 5
+          },
+          {
+            "function_name": "<method 'join' of 'str' objects>",
+            "filename": "~",
+            "lineno": 0,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 0.1181,
+            "delta_ms": 0.1181,
+            "candidate_calls": 5
+          }
+        ],
+        "recommendations": [
+          "Inspect top cProfile delta hotspots for O(n^2) scans, uncompiled regexes in loops, or redundant serialization.",
+          "Replace eager full-collection copies with generators/streaming iterators and bound in-memory caches (e.g., functools.lru_cache).",
+          "Primary CPU suspect: `_s2_regressed` (+1.694 ms/call across 5 calls)."
+        ]
+      },
+      "changepoint": {
+        "detected": true,
+        "index": 8,
+        "pre_mean": 0.1621,
+        "post_mean": 10.6122,
+        "shift_ratio": 65.4769,
+        "peak_cusum": 83.5134,
+        "threshold": 0.0695
+      },
+      "bisect": {
+        "found": true,
+        "first_bad_commit": "c08-rel-2027.8",
+        "commit_index": 7,
+        "evaluations": 5,
+        "total_commits": 16
+      },
+      "expected_culprit_commit": "c08-rel-2027.8",
+      "fix_verification": {
+        "fix_verified": true,
+        "post_fix_severity": "none",
+        "p95_speedup_vs_regressed": 55.49,
+        "p95_ratio_vs_baseline": 1.2225,
+        "peak_memory_reduction_pct": 99.92,
+        "baseline_p95_ms": 0.1664,
+        "regressed_p95_ms": 11.2899,
+        "fixed_p95_ms": 0.2035,
+        "baseline_peak_kb": 2.07,
+        "regressed_peak_kb": 2467.6,
+        "fixed_peak_kb": 2.07
+      }
+    },
+    {
+      "scenario": "regex_hotpath_regression",
+      "description": "Precompiled log parser regressed to per-line dynamic regex compilation, then fixed with precompiled re.Pattern.",
+      "baseline": {
+        "label": "regex_hotpath_regression:baseline",
+        "iterations": 10,
+        "mean_ms": 2.755,
+        "p50_ms": 2.7316,
+        "p95_ms": 2.971,
+        "p99_ms": 3.0813,
+        "stdev_ms": 0.1367,
+        "cpu_total_ms": 15.625,
+        "peak_memory_kb": 2.63,
+        "avg_memory_delta_kb": 0.08,
+        "gc_collections_delta": [
+          5,
+          0,
+          0
+        ]
+      },
+      "regressed": {
+        "label": "regex_hotpath_regression:regressed",
+        "iterations": 10,
+        "mean_ms": 8.2027,
+        "p50_ms": 8.1544,
+        "p95_ms": 8.6518,
+        "p99_ms": 8.7362,
+        "stdev_ms": 0.2848,
+        "cpu_total_ms": 78.125,
+        "peak_memory_kb": 137.83,
+        "avg_memory_delta_kb": 10.09,
+        "gc_collections_delta": [
+          6,
+          0,
+          0
+        ]
+      },
+      "fixed": {
+        "label": "regex_hotpath_regression:fixed",
+        "iterations": 10,
+        "mean_ms": 3.3259,
+        "p50_ms": 2.771,
+        "p95_ms": 5.8537,
+        "p99_ms": 7.76,
+        "stdev_ms": 1.7274,
+        "cpu_total_ms": 15.625,
+        "peak_memory_kb": 2.63,
+        "avg_memory_delta_kb": 0.08,
+        "gc_collections_delta": [
+          5,
+          0,
+          0
+        ]
+      },
+      "regression_report": {
+        "baseline_label": "regex_hotpath_regression:baseline",
+        "candidate_label": "regex_hotpath_regression:regressed",
+        "regressed": true,
+        "severity": "critical",
+        "p95_ratio": 2.9121,
+        "p95_delta_ms": 5.6808,
+        "mean_ratio": 2.9774,
+        "memory_ratio": 52.389,
+        "memory_delta_kb": 135.2,
+        "welch_t": 54.5377,
+        "cliffs_delta": 1.0,
+        "reasons": [
+          "Critical p95 latency regression: 2.91x (+5.681 ms, Welch t=54.54, Cliff's delta=1.00).",
+          "Critical peak memory regression: 52.39x (+135.2 KB traced heap)."
+        ],
+        "hotspots": [
+          {
+            "function_name": "_s3_regressed",
+            "filename": "A:\\GapIntel\\workspaces\\projects\\diagnosing-and-fixing-python-regression-in-production\\run_demo.py",
+            "lineno": 118,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 2.9957,
+            "delta_ms": 2.9957,
+            "candidate_calls": 5
+          },
+          {
+            "function_name": "search",
+            "filename": "C:\\Users\\irfan\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\re\\__init__.py",
+            "lineno": 174,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 2.3566,
+            "delta_ms": 2.3566,
+            "candidate_calls": 2250
+          },
+          {
+            "function_name": "_compile",
+            "filename": "C:\\Users\\irfan\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\re\\__init__.py",
+            "lineno": 280,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 1.6709,
+            "delta_ms": 1.6709,
+            "candidate_calls": 2250
+          },
+          {
+            "function_name": "<built-in method builtins.next>",
+            "filename": "~",
+            "lineno": 0,
+            "baseline_cumtime_ms": 0.0,
+            "candidate_cumtime_ms": 0.1888,
+            "delta_ms": 0.1888,
+            "candidate_calls": 2250
+          }
+        ],
+        "recommendations": [
+          "Inspect top cProfile delta hotspots for O(n^2) scans, uncompiled regexes in loops, or redundant serialization.",
+          "Replace eager full-collection copies with generators/streaming iterators and bound in-memory caches (e.g., functools.lru_cache).",
+          "Primary CPU suspect: `_s3_regressed` (+2.996 ms/call across 5 calls)."
+        ]
+      },
+      "changepoint": {
+        "detected": true,
+        "index": 8,
+        "pre_mean": 2.7612,
+        "post_mean": 8.1786,
+        "shift_ratio": 2.962,
+        "peak_cusum": 43.7984,
+        "threshold": 0.2177
+      },
+      "bisect": {
+        "found": true,
+        "first_bad_commit": "c13-rel-2027.13",
+        "commit_index": 12,
+        "evaluations": 5,
+        "total_commits": 16
+      },
+      "expected_culprit_commit": "c13-rel-2027.13",
+      "fix_verification": {
+        "fix_verified": true,
+        "post_fix_severity": "none",
+        "p95_speedup_vs_regressed": 1.48,
+        "p95_ratio_vs_baseline": 1.9703,
+        "peak_memory_reduction_pct": 98.09,
+        "baseline_p95_ms": 2.971,
+        "regressed_p95_ms": 8.6518,
+        "fixed_p95_ms": 5.8537,
+        "baseline_peak_kb": 2.63,
+        "regressed_peak_kb": 137.83,
+        "fixed_peak_kb": 2.63
+      }
+    }
+  ]
+}

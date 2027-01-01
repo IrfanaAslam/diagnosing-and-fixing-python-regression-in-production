@@ -1,0 +1,11 @@
+Diagnosing and Fixing Python Regression in Production — Real Benchmark Summary
+Generated: 2027-01-01T05:23:41.667331+00:00
+Python: 3.12.10 | Platform: Windows-11-10.0.26300-SP0
+------------------------------------------------------------------------------------------------
+Scenario                         |  Base p95 |  Regr p95 |   Fix p95 | Speedup |   Peak Mem |         Bisect
+------------------------------------------------------------------------------------------------
+algorithmic_cpu_regression       |   0.146ms |  27.103ms |   0.150ms | 180.53x |    2->  2KB | c11-rel-2027.11 (5/16)
+memory_allocation_regression     |   0.166ms |  11.290ms |   0.203ms |  55.49x | 2468->  2KB | c08-rel-2027.8 (5/16)
+regex_hotpath_regression         |   2.971ms |   8.652ms |   5.854ms |   1.48x |  138->  3KB | c13-rel-2027.13 (5/16)
+------------------------------------------------------------------------------------------------
+VERDICT: detected=True | bisected=True | fixes_verified=True

@@ -1,0 +1,88 @@
+{
+  "project_id": "f1a5886f-5501-4da7-bb55-790e479f4ce1",
+  "slug": "diagnosing-and-fixing-python-regression-in-production",
+  "title": "Diagnosing and Fixing Python Regression in Production",
+  "summary": "Recommended new_technology (opportunity_score=0.7193): No verified existing technology or integration chain in the graph covers 'python:regression' across 35 corroborated reports \u2014 indicating a genuine unmet tooling or architecture gap.",
+  "build_mode": "ide_agent",
+  "push_mode": "new_repo",
+  "visibility": "private",
+  "repo_name": "diagnosing-and-fixing-python-regression-in-production",
+  "target_branch": "main",
+  "plan": {
+    "files": [
+      {
+        "kind": "code",
+        "path": "src/diagnosing_and_fixing_python_regression_in_production/__init__.py",
+        "purpose": "Package entry point exporting core solution primitives."
+      },
+      {
+        "kind": "code",
+        "path": "src/diagnosing_and_fixing_python_regression_in_production/solver.py",
+        "purpose": "Core production-ready implementation solving: Diagnosing and Fixing Python Regression in Production."
+      },
+      {
+        "kind": "code",
+        "path": "run_demo.py",
+        "purpose": "Executable demo & benchmark runner that produces real metrics into outputs/results.json and outputs/summary.txt."
+      },
+      {
+        "kind": "test",
+        "path": "tests/test_solver.py",
+        "purpose": "Automated pytest suite verifying edge cases and regressions."
+      },
+      {
+        "kind": "markdown",
+        "path": "README.md",
+        "purpose": "Project overview, architecture, quickstart, and usage guide."
+      },
+      {
+        "kind": "markdown",
+        "path": "RESULTS.md",
+        "purpose": "Real captured execution outputs, test report, and benchmark tables."
+      },
+      {
+        "kind": "markdown",
+        "path": "POST.md",
+        "purpose": "Publish-ready engineering article (Markdown + frontmatter) citing the real captured outputs and linking to the GitHub repository."
+      }
+    ],
+    "stack": [
+      "Python 3.12",
+      "pytest",
+      "Markdown"
+    ],
+    "objective": "Recommended new_technology (opportunity_score=0.7193): No verified existing technology or integration chain in the graph covers 'python:regression' across 35 corroborated reports \u2014 indicating a genuine unmet tooling or architecture gap.",
+    "gap_context": {
+      "topic": "python",
+      "gap_id": "dc896a13-4f4c-4e9a-8a70-f29c0930e11c",
+      "gap_key": "python:regression",
+      "problem_type": "regression",
+      "evidence_count": 82,
+      "lifecycle_state": "planned",
+      "source_diversity": 4
+    },
+    "architecture": "Recommended new_technology (opportunity_score=0.7193): No verified existing technology or integration chain in the graph covers 'python:regression' across 35 corroborated reports \u2014 indicating a genuine unmet tooling or architecture gap.",
+    "package_name": "diagnosing_and_fixing_python_regression_in_production",
+    "expected_outputs": [
+      "outputs/results.json",
+      "outputs/summary.txt"
+    ],
+    "solution_context": {
+      "opportunity_score": 0.7193,
+      "recommended_strategy": "new_technology",
+      "architectural_summary": "Recommended new_technology (opportunity_score=0.7193): No verified existing technology or integration chain in the graph covers 'python:regression' across 35 corroborated reports \u2014 indicating a genuine unmet tooling or architecture gap.",
+      "recommended_technologies": []
+    },
+    "strategy_plan_title": "Diagnosing and Fixing Python Regression in Production",
+    "markdown_deliverables": [
+      "README.md",
+      "RESULTS.md",
+      "POST.md"
+    ],
+    "verification_commands": [
+      "python run_demo.py",
+      "python -m pytest -q"
+    ],
+    "ide_agent_instructions": "1. Read BUILD_BRIEF.md in the project workspace.\n2. Implement all planned source files and automated tests with zero placeholders.\n3. Run `python run_demo.py` to generate real artifacts in `outputs/`.\n4. Run `python -m pytest -q` and ensure every test passes.\n5. Write README.md, RESULTS.md (embedding real captured outputs), and POST.md.\n6. Click 'Verify & Index Workspace' in GapIntel to unlock Approval Gate #2 and GitHub Push."
+  }
+}
